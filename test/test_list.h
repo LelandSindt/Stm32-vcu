@@ -29,10 +29,17 @@ class ThrottleTest: public IUnitTest
       virtual void RunTest();
 };
 
+class TMCU_ShuntTest: public IUnitTest
+{
+   public:
+      virtual void RunTest();
+};
+
 #ifdef EXPORT_TESTLIST
 IUnitTest* testList[] =
 {
    new ThrottleTest(),
+   new TMCU_ShuntTest(),
    NULL
 };
 #endif

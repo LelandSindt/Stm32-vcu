@@ -103,6 +103,7 @@
 #include "kangoobms.h"
 #include "OutlanderCanHeater.h"
 #include "OutlanderHeartBeat.h"
+#include "tmcu_shunt.h"
 
 #define PRECHARGE_TIMEOUT 5  //5s
 
@@ -193,6 +194,7 @@ static DCDC* selectedDCDC = &DCDCnone;
 static Can_OBD2 canOBD2;
 static Shifter shifterNone;
 static RearOutlanderInverter rearoutlanderInv;
+static TMCU_Shunt tmcuShunt;
 static LinBus* lin;
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -390,6 +392,7 @@ static void Ms100Task(void)
     {
         OutlanderHeartBeat::Task100Ms();
     }
+    if (Param::GetInt(Param::ShuntType) == 4) TMCU_Shunt::Task100Ms(canInterface[Param::GetInt(Param::ShuntCan)]);
 
     if (Param::GetInt(Param::dir) < 0)
     {
@@ -949,7 +952,15 @@ static void UpdateDCDC()
 }
 
 
-static void UpdateShifter()
+static void UpdateShifter();
+
+static void UpdateShunt()
+{
+    // This will call SetCanFilters() via the Clear Callback
+    canInterface[0]->ClearUserMessages();
+    canInterface[1]->ClearUserMessages();
+}
+
 {
 
     switch (Param::GetInt(Param::GearLvr))
@@ -1012,6 +1023,7 @@ static void SetCanFilters()
     if (Param::GetInt(Param::ShuntType) == 1)  ISA::RegisterCanMessages(shunt_can);//select isa shunt
     if (Param::GetInt(Param::ShuntType) == 2)  SBOX::RegisterCanMessages(shunt_can);//select bmw sbox
     if (Param::GetInt(Param::ShuntType) == 3)  VWBOX::RegisterCanMessages(shunt_can);//select vw sbox
+    if (Param::GetInt(Param::ShuntType) == 4)  TMCU_Shunt::RegisterCanMessages(shunt_can);//select tmcu shunt
 
     canInterface[1]->RegisterUserMessage(0x601); //CanSDO
     canInterface[0]->RegisterUserMessage(0x601); //CanSDO
@@ -1054,6 +1066,9 @@ void Param::Change(Param::PARAM_NUM paramNum)
     case Param::ChargerCan:
         canInterface[0]->ClearUserMessages();
         canInterface[1]->ClearUserMessages();
+        break;
+    case Param::ShuntType:
+        UpdateShunt();
         break;
     case Param::CAN3Speed:
         CANSPI_Initialize();// init the MCP25625 on CAN3
@@ -1148,6 +1163,7 @@ static bool CanCallback(uint32_t id, uint32_t data[2], uint8_t dlc) //This is wh
         if (Param::GetInt(Param::ShuntType) == 1)  ISA::DecodeCAN(id, data);
         if (Param::GetInt(Param::ShuntType) == 2)  SBOX::DecodeCAN(id, data);
         if (Param::GetInt(Param::ShuntType) == 3)  VWBOX::DecodeCAN(id, data);
+        if (Param::GetInt(Param::ShuntType) == 4)  TMCU_Shunt::DecodeCAN(id, data);
         selectedInverter->DecodeCAN(id, data);
         selectedVehicle->DecodeCAN(id, data);
         selectedCharger->DecodeCAN(id, data);
@@ -1278,6 +1294,7 @@ extern "C" int main(void)
     UpdateHeater();
     UpdateDCDC();
     UpdateShifter();
+    UpdateShunt();
 
     Stm32Scheduler s(TIM4); //We never exit main so it's ok to put it on stack
     scheduler = &s;

@@ -26,6 +26,7 @@
 #include "vag_sbox.h"
 #include "bmw_sbox.h"
 #include "isa_shunt.h"
+#include "tmcu_shunt.h"
 #include "my_math.h"
 #include <libopencm3/stm32/timer.h>
 #include <libopencm3/stm32/rtc.h>
@@ -341,6 +342,18 @@ float ProcessUdc(int motorSpeed)
         Param::SetFloat(Param::udc3, udc3);
         float idc = ((float)VWBOX::Amperes)*0.1;//get current from sbox sensor and post to parameter database
         Param::SetFloat(Param::idc, idc);
+    }
+    else if (Param::GetInt(Param::ShuntType) == 4)//TMCU
+    {
+        Param::SetFloat(Param::udc, TMCU_Shunt::Voltage);
+        Param::SetFloat(Param::idc, TMCU_Shunt::Amperes);
+        Param::SetFloat(Param::power, TMCU_Shunt::KW);
+        Param::SetFloat(Param::KWh, TMCU_Shunt::KWh);
+        Param::SetFloat(Param::AMPh, TMCU_Shunt::Ah);
+        Param::SetFloat(Param::SOC, TMCU_Shunt::SOC);
+        Param::SetFloat(Param::DCL, TMCU_Shunt::DCL);
+        Param::SetFloat(Param::CCL, TMCU_Shunt::CCL);
+        Param::SetInt(Param::tmpaux, TMCU_Shunt::Temperature);
     }
 
 

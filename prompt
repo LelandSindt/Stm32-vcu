@@ -1,0 +1,30 @@
+@/src/ using MCU_J1939_v1-3-0d.dbc update the codebase to add TMCU as a SHNTYPE simliar to ISA to request and read Current and Voltage at a regular interval
+
+Do not load everything into the context, but manage your context window wisely.
+
+Only make the code changes do to attempt to compile the project
+
+add tests
+
+The J1939 interface is request based. There is a single 'ReadRequest' message that is used to request all of the different messages the MCU supports.
+
+The ReadRequest message is formatted like:
+0x14ebd0d8 [PGN LSB] [PGN MSB] [Rate] [Repeat Count] 0x00 0x00 0x00 0x00
+PGN is a two byte ID for all the J1939 messages. In the "pack summary" message, ID 0x14ff21d0, the PGN is 0xff21.
+Rate is how many ticks between each transmission from the MCU. Each tick is 50ms.
+Repeat is how many times you want the MCU to transmit the requested message before timing out. I believe 0xFF is 'indefinite'.
+
+So if I want to request the 'pack summary' message once every 500ms, 20 times, I would send:
+
+0x14ebd0d8 0x21 0xff 0x0a 0x14 0x00 0x00 0x00 0x00
+
+Then the MCU would send back the 0x14ff21d0 message once every 500ms, 20 times.
+
+For most systems requesting PGN 0xff20-0xff25 is more than enough info. That could look like sending the following messages once ever ~1-5 seconds:
+0x14ebd0d8 0x20 0xff 0x0a 0x14 0x00 0x00 0x00 0x00
+0x14ebd0d8 0x21 0xff 0x0a 0x14 0x00 0x00 0x00 0x00 
+0x14ebd0d8 0x22 0xff 0x0a 0x14 0x00 0x00 0x00 0x00 
+0x14ebd0d8 0x23 0xff 0x0a 0x14 0x00 0x00 0x00 0x00 
+0x14ebd0d8 0x24 0xff 0x0a 0x14 0x00 0x00 0x00 0x00 
+0x14ebd0d8 0x25 0xff 0x0a 0x14 0x00 0x00 0x00 0x00
+
