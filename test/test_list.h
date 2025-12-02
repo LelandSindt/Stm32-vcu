@@ -22,6 +22,7 @@
 #define TEST_LIST_H_INCLUDED
 
 #include "test.h"
+#include "test_tmcu.h"
 
 class ThrottleTest: public IUnitTest
 {
@@ -33,6 +34,7 @@ class ThrottleTest: public IUnitTest
 IUnitTest* testList[] =
 {
    new ThrottleTest(),
+   new TMCUTest(),
    NULL
 };
 #endif

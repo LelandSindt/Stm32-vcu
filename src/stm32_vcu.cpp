@@ -68,6 +68,7 @@
 #include "iomatrix.h"
 #include "bmw_sbox.h"
 #include "vag_sbox.h"
+#include "tmcu_shunt.h"
 #include "NissanPDM.h"
 #include "chargerint.h"
 #include "notused.h"
@@ -386,6 +387,8 @@ static void Ms100Task(void)
     selectedHeater->Task100Ms();
     canMap->SendAll();
 
+    if (Param::GetInt(Param::ShuntType) == 4) TMCU::Task100ms();
+
     if(OutlanderCAN == true)
     {
         OutlanderHeartBeat::Task100Ms();
@@ -598,6 +601,7 @@ static void Ms10Task(void)
     switch (opmode)
     {
     case MOD_OFF:
+        if (Param::GetInt(Param::ShuntType) == 4) TMCU::Reset();
         initbyStart=false;
         initbyCharge=false;
         DigIo::inv_out.Clear();//inverter power off
@@ -1012,6 +1016,7 @@ static void SetCanFilters()
     if (Param::GetInt(Param::ShuntType) == 1)  ISA::RegisterCanMessages(shunt_can);//select isa shunt
     if (Param::GetInt(Param::ShuntType) == 2)  SBOX::RegisterCanMessages(shunt_can);//select bmw sbox
     if (Param::GetInt(Param::ShuntType) == 3)  VWBOX::RegisterCanMessages(shunt_can);//select vw sbox
+    if (Param::GetInt(Param::ShuntType) == 4)  TMCU::Initialize(shunt_can);
 
     canInterface[1]->RegisterUserMessage(0x601); //CanSDO
     canInterface[0]->RegisterUserMessage(0x601); //CanSDO
@@ -1148,6 +1153,7 @@ static bool CanCallback(uint32_t id, uint32_t data[2], uint8_t dlc) //This is wh
         if (Param::GetInt(Param::ShuntType) == 1)  ISA::DecodeCAN(id, data);
         if (Param::GetInt(Param::ShuntType) == 2)  SBOX::DecodeCAN(id, data);
         if (Param::GetInt(Param::ShuntType) == 3)  VWBOX::DecodeCAN(id, data);
+        if (Param::GetInt(Param::ShuntType) == 4)  TMCU::DecodeCAN(id, data);
         selectedInverter->DecodeCAN(id, data);
         selectedVehicle->DecodeCAN(id, data);
         selectedCharger->DecodeCAN(id, data);
