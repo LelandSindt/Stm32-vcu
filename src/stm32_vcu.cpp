@@ -105,6 +105,7 @@
 #include "utils.h"
 #include "vag_sbox.h"
 #include "vehicle.h"
+#include "tmcu.h"
 #include <libopencm3/stm32/can.h>
 #include <libopencm3/stm32/exti.h>
 #include <libopencm3/stm32/iwdg.h>
@@ -1198,6 +1199,8 @@ static void SetCanFilters() {
     SBOX::RegisterCanMessages(shunt_can); // select bmw sbox
   if (Param::GetInt(Param::ShuntType) == 3)
     VWBOX::RegisterCanMessages(shunt_can); // select vw sbox
+  if (Param::GetInt(Param::ShuntType) == 5)
+    TMCU::RegisterCanMessages(shunt_can); // select vw sbox
 
   canInterface[1]->RegisterUserMessage(0x601); // CanSDO
   canInterface[0]->RegisterUserMessage(0x601); // CanSDO
@@ -1341,6 +1344,8 @@ static bool CanCallback(
       SBOX::DecodeCAN(id, data);
     if (Param::GetInt(Param::ShuntType) == 3)
       VWBOX::DecodeCAN(id, data);
+    if (Param::GetInt(Param::ShuntType) == 5)
+      TMCU::DecodeCAN(id, data);
     selectedInverter->DecodeCAN(id, data);
     selectedVehicle->DecodeCAN(id, data);
     selectedCharger->DecodeCAN(id, data);

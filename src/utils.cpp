@@ -28,6 +28,7 @@
 #include "my_math.h"
 #include "throttle.h"
 #include "vag_sbox.h"
+#include "tmcu.h"
 #include <libopencm3/stm32/rtc.h>
 #include <libopencm3/stm32/timer.h>
 
@@ -445,6 +446,16 @@ float ProcessUdc(int motorSpeed) {
         ((float)VWBOX::Amperes) *
         0.1; // get current from sbox sensor and post to parameter database
     Param::SetFloat(Param::idc, idc);
+  } else if (Param::GetInt(Param::ShuntType) == 5) // TMCU
+    float udc =
+        ((float)TMCU::Voltage) /
+        1000; // get voltage from TMCU and post to parameter database
+    Param::SetFloat(Param::udc, udc);
+    float idc =
+        ((float)TMCU::Amperes) /
+        1000; // get current from TMCU and post to parameter database
+    Param::SetFloat(Param::idc, idc);
+ 
   }
 
   // Calculate "12V" supply voltage from voltage divider on mprot pin
