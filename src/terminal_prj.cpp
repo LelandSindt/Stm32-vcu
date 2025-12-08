@@ -29,6 +29,9 @@
 #include "errormessage.h"
 #include "stm32_can.h"
 #include "terminalcommands.h"
+#include "isa_shunt.h"
+
+extern CanHardware* canInterface[];
 
 static void LoadDefaults(Terminal* t, char *arg);
 static void GetAll(Terminal* t, char *arg);
@@ -36,6 +39,7 @@ static void PrintList(Terminal* t, char *arg);
 static void PrintAtr(Terminal* t, char *arg);
 static void PrintSerial(Terminal* t, char *arg);
 static void PrintErrors(Terminal* t, char *arg);
+static void InitShunt(Terminal* t, char *arg);
 
 extern const TERM_CMD TermCmds[] =
 {
@@ -54,8 +58,24 @@ extern const TERM_CMD TermCmds[] =
    { "serial", PrintSerial },
    { "errors", PrintErrors },
    { "reset", TerminalCommands::Reset },
+   { "init_shunt", InitShunt },
    { NULL, NULL }
 };
+
+static void InitShunt(Terminal* t, char *arg)
+{
+    arg = arg; // unused
+    if (Param::GetInt(Param::ShuntType) == 1)
+    {
+        CanHardware* shunt_can = canInterface[Param::GetInt(Param::ShuntCan)];
+        ISA::initialize(shunt_can);
+        fprintf(t, "ISA shunt initialized\r\n");
+    }
+    else
+    {
+        fprintf(t, "ISA shunt not selected\r\n");
+    }
+}
 
 static void PrintList(Terminal* t, char *arg)
 {
