@@ -27,8 +27,12 @@
 #include "stm32_can.h"
 #include "terminal.h"
 #include "terminalcommands.h"
+#include "isa_shunt.h"
 #include <libopencm3/cm3/scb.h>
 #include <libopencm3/stm32/usart.h>
+#include <stdlib.h>
+
+extern "C" CanHardware *get_can_interface(int can_bus);
 
 static void LoadDefaults(Terminal *t, char *arg);
 static void GetAll(Terminal *t, char *arg);
@@ -36,6 +40,8 @@ static void PrintList(Terminal *t, char *arg);
 static void PrintAtr(Terminal *t, char *arg);
 static void PrintSerial(Terminal *t, char *arg);
 static void PrintErrors(Terminal *t, char *arg);
+static void ShuntInit(Terminal *t, char *arg);
+static void ShuntDefault(Terminal *t, char *arg);
 
 extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"get", TerminalCommands::ParamGet},
@@ -52,7 +58,41 @@ extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"serial", PrintSerial},
                                     {"errors", PrintErrors},
                                     {"reset", TerminalCommands::Reset},
+                                    {"shuntinit", ShuntInit},
+                                    {"shuntdefault", ShuntDefault},
                                     {NULL, NULL}};
+
+static CanHardware *getCanInterfaceFromArg(Terminal *t, char *arg) {
+  int can_bus = 1;
+  if (arg && *arg) {
+    can_bus = atoi(arg);
+    fprintf(t, "CAN bus specified: %d\r\n", can_bus);
+  } else {
+    fprintf(t, "No CAN bus specified, defaulting to 1.\r\n");
+  }
+
+  CanHardware *can = get_can_interface(can_bus);
+  if (!can) {
+    fprintf(t, "Error: Invalid CAN bus number %d\r\n", can_bus);
+  }
+  return can;
+}
+
+static void ShuntInit(Terminal *t, char *arg) {
+  CanHardware *can = getCanInterfaceFromArg(t, arg);
+  if (can) {
+    ISA::initialize(can);
+    fprintf(t, "ISA shunt initialized.\r\n");
+  }
+}
+
+static void ShuntDefault(Terminal *t, char *arg) {
+  CanHardware *can = getCanInterfaceFromArg(t, arg);
+  if (can) {
+    ISA::deFAULT(can);
+    fprintf(t, "ISA shunt reset to default.\r\n");
+  }
+}
 
 static void PrintList(Terminal *t, char *arg) {
   const Param::Attributes *pAtr;

@@ -217,6 +217,15 @@ static OutlanderCompressor outlanderCompressor;
 static Compressor *selectedCompressor = &CompressorNone;
 static PWMHeater pwmHeater;
 
+extern "C" {
+  CanHardware *get_can_interface(int can_bus) {
+    if (can_bus >= 0 && can_bus < 3) {
+      return canInterface[can_bus];
+    }
+    return nullptr;
+  }
+}
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 static void Ms200Task(void) {
   int opmode = Param::GetInt(Param::opmode);
