@@ -36,6 +36,8 @@ static void PrintList(Terminal *t, char *arg);
 static void PrintAtr(Terminal *t, char *arg);
 static void PrintSerial(Terminal *t, char *arg);
 static void PrintErrors(Terminal *t, char *arg);
+static void ShuntInit(Terminal *t, char *arg);
+static void ShuntDefault(Terminal *t, char *arg);
 
 extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"get", TerminalCommands::ParamGet},
@@ -52,7 +54,21 @@ extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"serial", PrintSerial},
                                     {"errors", PrintErrors},
                                     {"reset", TerminalCommands::Reset},
+                                    {"shuntinit", ShuntInit},
+                                    {"shuntdefault", ShuntDefault},
                                     {NULL, NULL}};
+
+static void ShuntInit(Terminal *t, char *arg) {
+  arg = arg;
+  Param::SetInt(Param::ShuntInit, 1);
+  fprintf(t, "ShuntInit set\r\n");
+}
+
+static void ShuntDefault(Terminal *t, char *arg) {
+  arg = arg;
+  Param::SetInt(Param::ShuntDefault, 1);
+  fprintf(t, "ShuntDefault set\r\n");
+}
 
 static void PrintList(Terminal *t, char *arg) {
   const Param::Attributes *pAtr;

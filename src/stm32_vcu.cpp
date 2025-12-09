@@ -1472,9 +1472,21 @@ int main(void) {
   s.AddTask(Ms100Task, 100);
   s.AddTask(Ms200Task, 200);
 
-  if (Param::GetInt(Param::IsaInit) == 1)
+  if (Param::GetInt(Param::IsaInit) == 1) {
     ISA::initialize(shunt_can); // only call this once if a new sensor is
-                                // fitted.
+    // fitted.
+    Param::SetInt(Param::IsaInit, 0);
+  }
+
+  if (Param::GetInt(Param::ShuntInit) == 1) {
+    ISA::initialize(shunt_can);
+    Param::SetInt(Param::ShuntInit, 0);
+  }
+
+  if (Param::GetInt(Param::ShuntDefault) == 1) {
+    ISA::deFAULT(shunt_can);
+    Param::SetInt(Param::ShuntDefault, 0);
+  }
 
   Param::SetInt(Param::version, 4);      // backward compatibility
   Param::SetInt(Param::opmode, MOD_OFF); // always off at startup
