@@ -127,7 +127,7 @@ static Stm32Scheduler *scheduler;
 static bool chargeMode = false;
 static bool chargeModeDC = false;
 static bool ChgLck = false;
-static CanHardware *canInterface[3];
+CanHardware *canInterface[3];
 static CanMap *canMap;
 static CanSdo *canSdo;
 static ChargeModes targetCharger;

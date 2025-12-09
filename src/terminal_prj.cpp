@@ -19,6 +19,7 @@
 
 #include "errormessage.h"
 #include "hwdefs.h"
+#include "isa_shunt.h"
 #include "my_fp.h"
 #include "my_string.h"
 #include "param_save.h"
@@ -29,6 +30,9 @@
 #include "terminalcommands.h"
 #include <libopencm3/cm3/scb.h>
 #include <libopencm3/stm32/usart.h>
+#include "canhardware.h"
+
+extern CanHardware *canInterface[3];
 
 static void LoadDefaults(Terminal *t, char *arg);
 static void GetAll(Terminal *t, char *arg);
@@ -36,6 +40,8 @@ static void PrintList(Terminal *t, char *arg);
 static void PrintAtr(Terminal *t, char *arg);
 static void PrintSerial(Terminal *t, char *arg);
 static void PrintErrors(Terminal *t, char *arg);
+static void ShuntInit(Terminal *t, char *arg);
+static void ShuntDefault(Terminal *t, char *arg);
 
 extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"get", TerminalCommands::ParamGet},
@@ -52,6 +58,8 @@ extern const TERM_CMD TermCmds[] = {{"set", TerminalCommands::ParamSet},
                                     {"serial", PrintSerial},
                                     {"errors", PrintErrors},
                                     {"reset", TerminalCommands::Reset},
+                                    {"shuntinit", ShuntInit},
+                                    {"shuntdefault", ShuntDefault},
                                     {NULL, NULL}};
 
 static void PrintList(Terminal *t, char *arg) {
@@ -117,4 +125,28 @@ static void PrintSerial(Terminal *t, char *arg) {
   arg = arg;
   fprintf(t, "%X%X%X\r\n", DESIG_UNIQUE_ID2, DESIG_UNIQUE_ID1,
           DESIG_UNIQUE_ID0);
+}
+
+static void ShuntInit(Terminal *t, char *arg) {
+  arg = arg;
+  t = t;
+  CanHardware *shunt_can = canInterface[Param::GetInt(Param::ShuntCan)];
+  if (shunt_can) {
+    ISA::initialize(shunt_can);
+    fprintf(t, "ISA shunt initialized\r\n");
+  } else {
+    fprintf(t, "Shunt CAN interface not available\r\n");
+  }
+}
+
+static void ShuntDefault(Terminal *t, char *arg) {
+  arg = arg;
+  t = t;
+  CanHardware *shunt_can = canInterface[Param::GetInt(Param::ShuntCan)];
+  if (shunt_can) {
+    ISA::deFAULT(shunt_can);
+    fprintf(t, "ISA shunt set to default\r\n");
+  } else {
+    fprintf(t, "Shunt CAN interface not available\r\n");
+  }
 }
