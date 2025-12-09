@@ -1355,6 +1355,13 @@ static bool CanCallback(
   return false;
 }
 
+CanHardware *get_can_interface(int can_bus_num) {
+  if (can_bus_num >= 0 && can_bus_num < 3) {
+    return canInterface[can_bus_num];
+  }
+  return nullptr;
+}
+
 static void ConfigureVariantIO() {
   ANA_IN_CONFIGURE(ANA_IN_LIST);
   DIG_IO_CONFIGURE(DIG_IO_LIST);

@@ -50,4 +50,6 @@ void SetTempgaugePWM(bool en);
 void SetSocgaugePWM(bool en);
 } // namespace utils
 
+CanHardware *get_can_interface(int can_bus_num);
+
 #endif
